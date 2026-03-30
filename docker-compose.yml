@@ -1,0 +1,64 @@
+services:
+  specpath-web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_SKIP_AUTH_OVERRIDE: "true"
+      SPECPATH_PERSISTENCE_BACKEND: postgres
+      DATABASE_URL: postgres://specpath:specpath@specpath-postgres:5432/specpath
+      SPECPATH_FIXTURES_DIR: /fixtures
+      SPECPATH_COLLAB_SECRET: specpath-local-secret
+      NEXT_PUBLIC_COLLAB_URL: ws://specpath-collab:4321
+      SPECPATH_REQUIRE_SECURE_SECRETS: "true"
+      SPECPATH_SECURE_COOKIES: "false"
+    depends_on:
+      specpath-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  specpath-collab:
+    build:
+      context: .
+      dockerfile: collab-server/Dockerfile
+    ports:
+      - "4321:4321"
+      - "4322:4322"
+    environment:
+      PORT: "4321"
+      HEALTH_PORT: "4322"
+      SPECPATH_COLLAB_SECRET: specpath-local-secret
+      SPECPATH_COLLAB_STORE_DIR: /var/lib/specpath/collab-rooms
+    volumes:
+      - specpath_runtime:/var/lib/specpath
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4322/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  specpath-postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: specpath
+      POSTGRES_USER: specpath
+      POSTGRES_PASSWORD: specpath
+    volumes:
+      - specpath_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U specpath -d specpath"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  specpath_runtime:
+  specpath_postgres:

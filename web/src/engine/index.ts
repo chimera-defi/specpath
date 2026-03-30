@@ -1,0 +1,42 @@
+export { SpecPathEngine, resetIdCounter } from "./specpath.js";
+export {
+  generateRepository,
+  resetRepoCounter,
+} from "./repo-generator.js";
+export {
+  ConflictError,
+  NotFoundError,
+  PermissionError,
+  SpecPathError,
+  StaleError,
+  ValidationError,
+  getErrorMessage,
+  getErrorStatusCode,
+} from "./errors.js";
+export type {
+  AgentSpec,
+  Block,
+  BlockInventory,
+  Clarification,
+  Comment,
+  CommentThread,
+  DepthCheckResult,
+  Document,
+  DocumentCreateRequest,
+  DocumentEvent,
+  EventType,
+  GeneratedRepo,
+  PatchDecisionRequest,
+  PatchOperation,
+  PatchProposal,
+  PatchProposalRequest,
+  PatchSeedLine,
+  PatchStatus,
+  PatchSummaryItem,
+  PatchType,
+  Recap,
+  RepoScaffoldTemplate,
+  Section,
+  SpecBundle,
+  WorkspaceSeed,
+} from "./types.js";
