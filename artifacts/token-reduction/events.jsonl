@@ -1,0 +1,1 @@
+{"event": "helper_invocation", "meta": {"chars": 914, "exit_code": 0, "latency_ms": 3382, "lines": 8}, "query": "token reduce", "source": "helper", "status": "ok", "timestamp": "2026-04-11T18:37:38.389807+00:00", "tool": "token_reduce_paths"}
